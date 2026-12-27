@@ -55,6 +55,22 @@ function runTests() {
       /marketplace pin still/i.test(readme) || /--from-worktree/.test(readme),
       'README should explain why this fork uses --from-worktree'
     );
+    assert.ok(
+      /this is the Grok installation/i.test(readme),
+      'README should state that the leading install path is the Grok installation'
+    );
+    assert.ok(
+      readme.indexOf('## Install with Grok') < readme.indexOf('## Install with Claude Code'),
+      'README should place the Grok installation before the other agent install sections'
+    );
+    assert.ok(
+      readme.indexOf('### Grok Build') < readme.indexOf('### Claude Code details'),
+      'README should place the Grok Build install before the other harness install details'
+    );
+    assert.ok(
+      !readme.includes('star-history.com'),
+      'README should not include star history badges or charts'
+    );
   })) passed++; else failed++;
 
   if (test('README marks one default path and warns against stacked installs', () => {

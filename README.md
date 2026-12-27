@@ -3,21 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.star-history.com/affaan-m/ecc">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=affaan-m/ECC&type=trending&theme=dark" />
-      <img src="https://api.star-history.com/badge?repo=affaan-m/ECC&type=trending" alt="GitHub Trending Repository of the Day" height="46" />
-    </picture>
-  </a>
-  <a href="https://www.star-history.com/affaan-m/ecc">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=affaan-m/ECC&type=rank&theme=dark" />
-      <img src="https://api.star-history.com/badge?repo=affaan-m/ECC&type=rank" alt="Star History Global Rank" height="46" />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
   <strong>Language:</strong>
   <a href="README.md">English</a> |
   <a href="docs/ar/README.md">العربية</a> |
@@ -74,7 +59,7 @@
 ## Install with Grok
 
 > [!IMPORTANT]
-> **Grok Build is the install path for this ECC4Grok checkout.** Use the commands in this section for Grok. The other agent install sections below stay available.
+> **This is the Grok installation.** Use these commands to install ECC4Grok into Grok Build. The other agent install sections below stay available.
 
 **This repository is the Grok-compatible ECC4Grok checkout.** Install it into **Grok Build** from the current source:
 
@@ -174,19 +159,31 @@ Access to 72 agents, 329 skills, and 99 legacy command shims, plus hooks, rules,
 | Rules            |   Selective | Always-loaded standards you choose by language or project                            |
 | AgentShield      |    Included | Scanning for prompts, hooks, MCP config, permissions, secrets, and agent files       |
 
-<p align="center">
-  <a href="https://www.star-history.com/affaan-m/ecc">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date&theme=dark" />
-      <img src="https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date" alt="Live star history chart for affaan-m/ECC" width="100%" />
-    </picture>
-  </a>
-</p>
-
 ## Install ECC
 
 > [!IMPORTANT]
-> **For Grok Build, use [Install with Grok](#install-with-grok).** The commands below remain the Claude Code, Codex, and Kimi Code paths.
+> **This is the Grok installation.** Install Grok Build first with the commands below. The later commands remain the Claude Code, Codex, and Kimi Code paths.
+
+### Grok Build
+
+**This is the Grok installation for this ECC4Grok checkout.** Clone the repository and run the canonical Grok installer:
+
+```bash
+git clone https://github.com/nwyawka/ECC4Grok.git
+cd ECC4Grok
+node scripts/grok-install.js --from-worktree --trust --consent-hooks
+```
+
+`--from-worktree` installs this checkout. The marketplace pin still names an upstream ECC snapshot, so a pin-based install does not install this fork. The installer writes the plugin to `~/.grok/plugins/ecc`, global rules, and `AGENTS.md`. **Hook state lives under `~/.grok/ecc`.** MCP stays off unless you also pass `--consent-mcp`. Start a new Grok session after install.
+
+Repair or remove the Grok installation with:
+
+```bash
+node scripts/repair.js --target grok
+node scripts/uninstall.js --target grok
+```
+
+See the [.grok-plugin notes](.grok-plugin/README.md) for hook-profile details.
 
 > [!IMPORTANT]
 > ECC 2.2 includes guided package setup for Claude Code, Codex, and Kimi Code.
@@ -446,26 +443,6 @@ devin plugins install affaan-m/ECC#plugins/devin
 ```
 
 Or in the Devin web app: **Customize > Plugins > Add plugin > From repository**, then enter `affaan-m/ECC#plugins/devin`. See the [Devin guide](docs/DEVIN-GUIDE.md) for what it loads, the verified subagent permissions, and known limitations.
-
-### Grok Build
-
-> [!IMPORTANT]
-> **Grok Build uses this checkout's canonical installer.** Other agent sections on this page stay available.
-
-Install this checkout with the canonical Grok path in [Install with Grok](#install-with-grok):
-
-```bash
-node scripts/grok-install.js --from-worktree --trust --consent-hooks
-```
-
-That command writes a consented plugin copy, global rules, and `AGENTS.md`. Repair or remove it with:
-
-```bash
-node scripts/repair.js --target grok
-node scripts/uninstall.js --target grok
-```
-
-**Grok plugin hooks persist ECC state under `$GROK_HOME/ecc`, or `~/.grok/ecc` when `GROK_HOME` is unset.** Set `ECC_AGENT_DATA_HOME` to override that location. See the [.grok-plugin notes](.grok-plugin/README.md).
 
 ### Other agents and editors
 
