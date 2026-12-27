@@ -1739,12 +1739,6 @@ Dieses Projekt ist kostenlos und Open Source. Sponsoren helfen, es gepflegt und 
 
 ---
 
-## Star-Verlauf
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date)](https://star-history.com/#affaan-m/ECC&Date)
-
----
-
 ## Links
 
 - **Kurzleitfaden (Hier starten):** [The Shorthand Guide to ECC](https://x.com/affaanmustafa/status/2012378465664745795)

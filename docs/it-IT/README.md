@@ -3,21 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.star-history.com/affaan-m/ecc">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=affaan-m/ECC&type=trending&theme=dark" />
-      <img src="https://api.star-history.com/badge?repo=affaan-m/ECC&type=trending" alt="Repository GitHub in tendenza del giorno" height="46" />
-    </picture>
-  </a>
-  <a href="https://www.star-history.com/affaan-m/ecc">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=affaan-m/ECC&type=rank&theme=dark" />
-      <img src="https://api.star-history.com/badge?repo=affaan-m/ECC&type=rank" alt="Classifica globale Star History" height="46" />
-    </picture>
-  </a>
-</p>
-
-<p align="center">
   <strong>Lingua:</strong>
   <a href="../../README.md">English</a> |
   <a href="../ar/README.md">العربية</a> |
@@ -153,15 +138,6 @@ Accesso a 72 agent, 329 skill e 99 shim di comandi legacy, oltre a hook, regole,
 | Hook e memoria | Runtime | Applicazione delle regole, riepiloghi di sessione, apprendimento continuo, instinct e controlli sul contesto |
 | Regole | Selettivo | Standard sempre caricati, che scegli per linguaggio o progetto |
 | AgentShield | Incluso | Scansione di prompt, hook, configurazione MCP, permessi, segreti e file degli agent |
-
-<p align="center">
-  <a href="https://www.star-history.com/affaan-m/ecc">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date&theme=dark" />
-      <img src="https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date" alt="Grafico dal vivo della cronologia delle star di affaan-m/ECC" width="100%" />
-    </picture>
-  </a>
-</p>
 
 ## Installa ECC
 

@@ -707,12 +707,6 @@ Claude Code 사용 비용이 부담된다면 토큰 소비를 관리해야 합�
 
 ---
 
-## Star 히스토리
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date)](https://star-history.com/#affaan-m/ECC&Date)
-
----
-
 ## 링크
 
 - **요약 가이드 (여기서 시작):** [The Shorthand Guide to ECC](https://x.com/affaanmustafa/status/2012378465664745795)

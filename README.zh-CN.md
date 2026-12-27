@@ -840,12 +840,6 @@ node tests/hooks/hooks.test.js
 
 ---
 
-## Star 历史
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date)](https://star-history.com/#affaan-m/ECC&Date)
-
----
-
 ## 链接
 
 - **快速上手指南（入门首选）：** [ECC 简明指南](https://x.com/affaanmustafa/status/2012378465664745795)

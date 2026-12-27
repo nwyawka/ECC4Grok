@@ -1591,12 +1591,6 @@ Agent Teams создаёт несколько context windows. Каждый уч
 
 ---
 
-## История звёзд
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date)](https://star-history.com/#affaan-m/ECC&Date)
-
----
-
 ## Ссылки
 
 - **Краткое руководство (начните здесь):** [The Shorthand Guide to ECC](https://x.com/affaanmustafa/status/2012378465664745795)

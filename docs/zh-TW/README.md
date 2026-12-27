@@ -457,12 +457,6 @@ node tests/hooks/hooks.test.js
 
 ---
 
-## Star 歷史
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date)](https://star-history.com/#affaan-m/ECC&Date)
-
----
-
 ## 連結
 
 - **簡明指南（從這裡開始）：** [ECC 簡明指南](https://x.com/affaanmustafa/status/2012378465664745795)

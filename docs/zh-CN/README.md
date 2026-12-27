@@ -1430,12 +1430,6 @@ ECC 是**第一个最大化利用每个主要 AI 编码工具的插件**。以�
 
 ***
 
-## Star 历史
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC\&type=Date)](https://star-history.com/#affaan-m/ECC\&Date)
-
-***
-
 ## 链接
 
 * **速查指南（从这里开始）：** [Claude Code 速查指南](https://x.com/affaanmustafa/status/2012378465664745795)

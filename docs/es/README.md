@@ -1364,12 +1364,6 @@ Este proyecto es gratuito y de código abierto. Los patrocinadores ayudan a mant
 
 ---
 
-## Historial de Estrellas
-
-[![Star History Chart](https://api.star-history.com/svg?repos=affaan-m/ECC&type=Date)](https://star-history.com/#affaan-m/ECC&Date)
-
----
-
 ## Enlaces
 
 - **Guía Resumida (Empieza aquí):** [La Guía Resumida de ECC](https://x.com/affaanmustafa/status/2012378465664745795)
