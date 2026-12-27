@@ -18,8 +18,10 @@ const { assertWithinTrustedRoot } = require('./path-safety');
 
 const AGENT_DATA_HOME_ENV = 'ECC_AGENT_DATA_HOME';
 const CLAUDE_CONFIG_DIR_ENV = 'CLAUDE_CONFIG_DIR';
+const GROK_HOME_ENV = 'GROK_HOME';
 const DEFAULT_CLAUDE_DIR_NAME = '.claude';
 const DEFAULT_CURSOR_ECC_DIR_SEGMENTS = ['.cursor', 'ecc'];
+const DEFAULT_GROK_ECC_DIR_SEGMENTS = ['.grok', 'ecc'];
 const PROJECT_CONFIG_RELATIVE = path.join('.cursor', 'ecc-agent-data.json');
 
 /**
@@ -90,6 +92,27 @@ function isCursorHookRuntime() {
 
 function getDefaultCursorAgentDataHome() {
   return path.join(getHomeDirFromEnv(), ...DEFAULT_CURSOR_ECC_DIR_SEGMENTS);
+}
+
+/**
+ * True when the current process is a Grok plugin hook subprocess.
+ * Grok injects GROK_PLUGIN_ROOT and GROK_PLUGIN_DATA for plugin hooks.
+ * GROK_SESSION_ID is not enough: ordinary Grok agent sessions also set it.
+ */
+function isGrokPluginHookRuntime() {
+  if (process.env.GROK_PLUGIN_ROOT && String(process.env.GROK_PLUGIN_ROOT).trim()) {
+    return true;
+  }
+  if (process.env.GROK_PLUGIN_DATA && String(process.env.GROK_PLUGIN_DATA).trim()) {
+    return true;
+  }
+  return false;
+}
+
+function getDefaultGrokAgentDataHome() {
+  const fromGrokHome = expandHomePath(process.env[GROK_HOME_ENV]);
+  if (fromGrokHome) return path.join(fromGrokHome, 'ecc');
+  return path.join(getHomeDirFromEnv(), ...DEFAULT_GROK_ECC_DIR_SEGMENTS);
 }
 
 function getDefaultClaudeAgentDataHome() {
@@ -204,6 +227,10 @@ function resolveAgentDataHome(options = {}) {
     return getDefaultCursorAgentDataHome();
   }
 
+  if (isGrokPluginHookRuntime()) {
+    return getDefaultGrokAgentDataHome();
+  }
+
   return getDefaultClaudeAgentDataHome();
 }
 
@@ -236,13 +263,17 @@ function getCursorSessionEnvPayload(options = {}) {
 module.exports = {
   AGENT_DATA_HOME_ENV,
   CLAUDE_CONFIG_DIR_ENV,
+  GROK_HOME_ENV,
   DEFAULT_CLAUDE_DIR_NAME,
   DEFAULT_CURSOR_ECC_DIR_SEGMENTS,
+  DEFAULT_GROK_ECC_DIR_SEGMENTS,
   PROJECT_CONFIG_RELATIVE,
   expandHomePath,
   resolveProjectRootFromConfigPath,
   isCursorHookRuntime,
+  isGrokPluginHookRuntime,
   getDefaultCursorAgentDataHome,
+  getDefaultGrokAgentDataHome,
   getDefaultClaudeAgentDataHome,
   readProjectConfig,
   readProjectConfigAt,

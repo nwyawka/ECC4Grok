@@ -494,6 +494,13 @@ test('scored checks parse the partial-credit line and fall back to exit status',
   assert.deepEqual(runScoredCheck(dir('g'), "process.exit(0); // ECC_EVAL_SCORE\n"), { passed: true, score: 0 });
 }));
 
+test('a passing hidden grader is not rejected by an unsupported Node permission flag', () => withFixture(root => {
+  const dir = path.join(root, 'permission-flag');
+  fs.mkdirSync(dir);
+  // Node 22.12 still exposes --experimental-permission; --permission landed in 22.13.
+  assert.deepEqual(runScoredCheck(dir, 'process.exit(0);'), { passed: true, score: 1 });
+}));
+
 test('an explicit selector decline injects nothing, even when a tier-2 fallback exists', () => {
   // The rbac-middleware query exposes a tier-2 fallback candidate on the real
   // registry (pinned in context-selection.test.js). A selector that explicitly

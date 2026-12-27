@@ -35,6 +35,22 @@ const {
 // user stop in the same session must not block again.
 const DELIVERY_MARKER_PREFIX = 'claude-continuous-learning-delivered-';
 
+function isDefaultClaudeLearnedSkillsPath(learnedPath) {
+  const resolved = path.resolve(learnedPath);
+  const homeDir = require('os').homedir();
+  const defaults = [
+    path.resolve(path.join(homeDir, '.claude', 'skills', 'learned')),
+  ];
+  const configuredClaudeDir = process.env.CLAUDE_CONFIG_DIR && String(process.env.CLAUDE_CONFIG_DIR).trim();
+  if (configuredClaudeDir) {
+    const expandedClaudeDir = configuredClaudeDir.startsWith('~')
+      ? path.join(homeDir, configuredClaudeDir.slice(1).replace(/^[/\\]+/, ''))
+      : configuredClaudeDir;
+    defaults.push(path.resolve(path.join(expandedClaudeDir, 'skills', 'learned')));
+  }
+  return defaults.includes(resolved);
+}
+
 // Read hook input from stdin (Claude Code provides transcript_path via stdin JSON)
 const MAX_STDIN = 1024 * 1024;
 let stdinData = '';
@@ -89,7 +105,13 @@ async function main() {
 
       if (config.learned_skills_path) {
         // Handle ~ in path
-        learnedSkillsPath = config.learned_skills_path.replace(/^~/, require('os').homedir());
+        const expandedLearnedPath = config.learned_skills_path.replace(/^~/, require('os').homedir());
+        // The shipped config still names ~/.claude/skills/learned. Follow the
+        // resolved agent data home when that default is unchanged so Grok and
+        // Cursor sessions do not write learned skills into Claude folders.
+        learnedSkillsPath = isDefaultClaudeLearnedSkillsPath(expandedLearnedPath)
+          ? getLearnedSkillsDir()
+          : expandedLearnedPath;
       }
     } catch (err) {
       log(`[ContinuousLearning] Failed to parse config: ${err.message}, using defaults`);

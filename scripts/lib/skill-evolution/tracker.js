@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { ensureDir, log } = require('../utils');
+const { ensureDir, getClaudeDir, log } = require('../utils');
 const { acquireSettingsLock } = require('../install/claude-settings-lock');
 
 const VALID_OUTCOMES = new Set(['success', 'failure', 'partial']);
@@ -27,7 +27,11 @@ function getRunsFilePath(options = {}) {
     return path.resolve(options.runsFilePath);
   }
 
-  return path.join(resolveHomeDir(options.homeDir), '.claude', 'state', 'skill-runs.jsonl');
+  if (options.homeDir) {
+    return path.join(resolveHomeDir(options.homeDir), '.claude', 'state', 'skill-runs.jsonl');
+  }
+
+  return path.join(getClaudeDir(), 'state', 'skill-runs.jsonl');
 }
 
 function toNullableNumber(value, fieldName) {

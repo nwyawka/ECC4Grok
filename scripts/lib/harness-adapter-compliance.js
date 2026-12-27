@@ -110,11 +110,12 @@ const ADAPTER_RECORDS = Object.freeze([
     ],
     unsupported_surfaces: [
       'Claude userConfig hook profiles are ignored; use ECC_HOOK_PROFILE',
-      'ECC agent tool allowlists use Claude names and are not mapped in Grok agent frontmatter',
-      'No plugin rules/ surface',
+      'No plugin rules/ surface; canonical install flattens rules/common into ~/.grok/rules',
+      'Language-specific ECC rule packs are not auto-loaded globally',
     ],
     install_or_onramp: [
       '`node scripts/grok-install.js --dry-run` / `node scripts/grok-install.js` (canonical `grok` install-state under ~/.grok/ecc/)',
+      '`node scripts/grok-install.js --from-worktree --trust --consent-hooks` for a local unpublished checkout',
       '`grok plugin marketplace add affaan-m/ECC && grok plugin install ecc && grok plugin enable ecc` (discovery only; not ECC consent)',
     ],
     verification_commands: [
@@ -134,6 +135,7 @@ const ADAPTER_RECORDS = Object.freeze([
       '.grok-plugin/README.md',
       'scripts/lib/grok-harness-adapter.js',
       'scripts/lib/install-targets/grok-home.js',
+      'scripts/lib/install/grok-agent.js',
     ],
   },
   {

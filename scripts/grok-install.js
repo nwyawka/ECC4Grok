@@ -12,7 +12,6 @@ const VALUE_FLAGS = new Set([
   '--consent-mcp',
   '--source-sha',
 ]);
-
 function canonicalArgs(argv = process.argv.slice(2)) {
   let args = [];
   let hasSelection = false;
@@ -48,14 +47,49 @@ function canonicalArgs(argv = process.argv.slice(2)) {
   return ['--target', 'grok', ...args];
 }
 
+function enableInstalledPlugin() {
+  const os = require('os');
+  const fs = require('fs');
+  const grokRoot = process.env.GROK_HOME
+    || path.join(process.env.HOME || os.homedir(), '.grok');
+  const configPath = path.join(grokRoot, 'config.toml');
+  fs.mkdirSync(grokRoot, { recursive: true });
+  let config = fs.existsSync(configPath) ? fs.readFileSync(configPath, 'utf8') : '';
+  if (/^\s*enabled\s*=\s*\[[^\]]*["']ecc["']/m.test(config)) {
+    return;
+  }
+  if (/^\[plugins\]\s*$/m.test(config)) {
+    if (/^\[plugins\][\s\S]*?^enabled\s*=\s*\[/m.test(config)) {
+      config = config.replace(
+        /(^\[plugins\][\s\S]*?^enabled\s*=\s*\[)([^\]]*)(\])/m,
+        (_, start, inner, end) => {
+          const trimmed = inner.trim();
+          const next = trimmed ? `${trimmed.replace(/,?\s*$/, '')}, "ecc"` : '"ecc"';
+          return `${start}${next}${end}`;
+        }
+      );
+    } else {
+      config = config.replace(/^\[plugins\]\s*$/m, '[plugins]\nenabled = ["ecc"]');
+    }
+  } else {
+    config = `${config.replace(/\s*$/, '')}\n\n[plugins]\nenabled = ["ecc"]\n`;
+  }
+  fs.writeFileSync(configPath, config.endsWith('\n') ? config : `${config}\n`);
+}
+
 function main() {
+  const args = canonicalArgs();
+  const dryRun = args.includes('--dry-run');
   const result = spawnSync(
     process.execPath,
-    [path.join(__dirname, 'install-apply.js'), ...canonicalArgs()],
+    [path.join(__dirname, 'install-apply.js'), ...args],
     { stdio: 'inherit' }
   );
   if (result.error) throw result.error;
   process.exitCode = result.status === null ? 1 : result.status;
+  if (process.exitCode === 0 && !dryRun && !args.includes('--help') && !args.includes('-h')) {
+    enableInstalledPlugin();
+  }
 }
 
 if (require.main === module) main();

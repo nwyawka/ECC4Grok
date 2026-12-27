@@ -60,6 +60,7 @@ module.exports = createInstallTargetAdapter({
       homeDir: input.homeDir,
       sourceUrl: input.sourceUrl,
       sourceSha: input.sourceSha,
+      fromWorktree: input.fromWorktree === true,
     });
   },
   planOperations(input = {}, adapter) {
@@ -86,11 +87,15 @@ module.exports = createInstallTargetAdapter({
         .filter((sourceRelativePath) => allowHooks || !isHooksPath(sourceRelativePath))
         .map((sourceRelativePath) => {
           const operation = adapter.createScaffoldOperation(module.id, sourceRelativePath, input);
+          const normalizedPath = normalizeRelativePath(sourceRelativePath);
           return {
             ...operation,
             destinationPath: path.join(adapter.resolveRoot(input), 'plugins', 'ecc', sourceRelativePath),
-            ...(normalizeRelativePath(sourceRelativePath) === 'hooks/hooks.json'
+            ...(normalizedPath === 'hooks/hooks.json'
               ? { contentTransform: grokHookTransform() }
+              : {}),
+            ...(normalizedPath === 'agents' || /^agents\/[^/]+\.md$/i.test(normalizedPath)
+              ? { contentTransform: 'grok-agent-frontmatter' }
               : {}),
           };
         });
@@ -136,6 +141,23 @@ module.exports = createInstallTargetAdapter({
         },
       },
     });
+    const grokRoot = adapter.resolveRoot(input);
+    const commonRulesDir = path.join(input.repoRoot, 'rules', 'common');
+    if (fs.existsSync(commonRulesDir) && fs.statSync(commonRulesDir).isDirectory()) {
+      for (const entry of fs.readdirSync(commonRulesDir, { withFileTypes: true })) {
+        if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+        operations.push({
+          ...adapter.createScaffoldOperation('grok-rules', path.join('rules', 'common', entry.name), input),
+          destinationPath: path.join(grokRoot, 'rules', `ecc-${entry.name}`),
+        });
+      }
+    }
+    if (fs.existsSync(path.join(input.repoRoot, 'AGENTS.md'))) {
+      operations.push({
+        ...adapter.createScaffoldOperation('grok-agents-md', 'AGENTS.md', input),
+        destinationPath: path.join(grokRoot, 'AGENTS.md'),
+      });
+    }
     return operations;
   },
 });

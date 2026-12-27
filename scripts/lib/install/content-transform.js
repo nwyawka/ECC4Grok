@@ -8,6 +8,7 @@ const { adaptAntigravityRule } = require('./antigravity-rule');
 const { adaptCopilotAgent } = require('./copilot-agent');
 const { adaptCopilotRule } = require('./copilot-rule');
 const { adaptCursorRule } = require('./cursor-rule');
+const { adaptGrokAgent } = require('./grok-agent');
 const { disableOpenCodeHookPluginRegistration, getDisabledOpenCodePluginContent } = require('./hook-consent');
 
 function rewriteProjectWorkflowPaths(content, sourceRelativePath,
@@ -128,7 +129,8 @@ function transformGrokHooks(contract, content, sourceRelativePath) {
           const command = hook.command
             .replaceAll('var e=process.env.CLAUDE_PLUGIN_ROOT;', 'var e=process.env.GROK_PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT;')
             .replace(/^node(?=\s)/, nodeExecutable || 'node');
-          return { ...hook, command };
+          const { async: _async, asyncRewake: _asyncRewake, ...supported } = hook;
+          return { ...supported, command };
         }) : entry.hooks,
       };
     }) : entries,
@@ -184,6 +186,9 @@ function transformInstallContent(operation, content) {
   }
   if (operation.contentTransform === 'cursor-rule-frontmatter') {
     return adaptCursorRule(content, operation.sourceRelativePath);
+  }
+  if (operation.contentTransform === 'grok-agent-frontmatter') {
+    return adaptGrokAgent(content, operation.sourceRelativePath);
   }
   if (operation.contentTransform === 'copilot-rule-frontmatter') {
     return adaptCopilotRule(content, operation.sourceRelativePath);

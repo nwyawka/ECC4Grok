@@ -30,6 +30,7 @@ function createRawInstallPlan(request, options = {}) {
       sourceRoot: options.sourceRoot,
       sourceUrl: options.sourceUrl,
       sourceSha: options.sourceSha || request.sourceSha,
+      fromWorktree: request.fromWorktree === true,
       trust: request.trust,
       consent: {
         hooks: request.hookConsent === 'enabled',

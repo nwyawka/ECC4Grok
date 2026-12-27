@@ -295,6 +295,7 @@ function createManifestInstallPlan(options = {}) {
     env: resolveInvocationEnvironment(options),
     sourceUrl: options.sourceUrl || null,
     sourceSha: options.sourceSha || null,
+    fromWorktree: options.fromWorktree === true,
   });
   const sourceRoot = preparedSource.sourceRoot || requestedSourceRoot;
   const legacyLanguages = Array.isArray(options.legacyLanguages) ? [...options.legacyLanguages] : [];

@@ -500,9 +500,17 @@ function syntheticEnvironments(root) {
   }));
 }
 
+function permissionFlag() {
+  // Node 22.0-22.12 still reject --permission; the stable flag arrived in 22.13.
+  // Probe the running binary instead of assuming every Node 22 build accepts it.
+  const flags = process.allowedNodeEnvironmentFlags;
+  if (flags.has('--permission')) return '--permission';
+  if (flags.has('--experimental-permission')) return '--experimental-permission';
+  return null;
+}
+
 function checkArguments(cwd, file = CHECK_FILE, writable = false) {
-  const major = Number(process.versions.node.split('.')[0]);
-  const flag = major >= 22 ? '--permission' : major >= 20 ? '--experimental-permission' : null;
+  const flag = permissionFlag();
   // A directory grant covers its children. Node 20.20.2 can abort in its native
   // permission radix tree when the same directory is also granted as "cwd/*".
   return flag ? [flag, `--allow-fs-read=${cwd}`,

@@ -383,22 +383,47 @@ function appendLine(filePath, line) {
   }
 }
 
-// Resolve the Claude profile directory the same way everywhere.
+// Resolve the ECC agent data home the same way everywhere.
 //
 // Duplicated rather than imported on purpose: hooks ship in managed installs
 // that carry top-level `scripts/` without `scripts/lib/` (see #3259), so a
 // require into lib/ would make the hook unloadable there. `~` is expanded the
 // way `scripts/lib/agent-data-home.js` expands it, so a profile written as
 // `~/.claude-work` resolves to one place rather than two.
-function claudeConfigDir() {
-  const configured = process.env.CLAUDE_CONFIG_DIR;
-  const trimmed = configured ? String(configured).trim() : '';
-  if (!trimmed) return path.join(os.homedir(), '.claude');
+function expandHomePath(value) {
+  const trimmed = String(value).trim();
   if (trimmed.startsWith('~')) {
     const remainder = trimmed.slice(1).replace(/^[/\\]+/, '');
     return remainder ? path.join(os.homedir(), remainder) : os.homedir();
   }
   return path.resolve(trimmed);
+}
+
+function isGrokPluginHookRuntime() {
+  const pluginRoot = process.env.GROK_PLUGIN_ROOT;
+  const pluginData = process.env.GROK_PLUGIN_DATA;
+  return Boolean(
+    (pluginRoot && String(pluginRoot).trim())
+    || (pluginData && String(pluginData).trim())
+  );
+}
+
+function agentDataHome() {
+  const explicit = process.env.ECC_AGENT_DATA_HOME;
+  if (explicit && String(explicit).trim()) return expandHomePath(explicit);
+
+  if (isGrokPluginHookRuntime()) {
+    const grokHome = process.env.GROK_HOME;
+    if (grokHome && String(grokHome).trim()) {
+      return path.join(expandHomePath(grokHome), 'ecc');
+    }
+    return path.join(os.homedir(), '.grok', 'ecc');
+  }
+
+  const configured = process.env.CLAUDE_CONFIG_DIR;
+  const trimmed = configured ? String(configured).trim() : '';
+  if (!trimmed) return path.join(os.homedir(), '.claude');
+  return expandHomePath(trimmed);
 }
 
 function run(rawInput, mode = 'audit') {
@@ -408,7 +433,7 @@ function run(rawInput, mode = 'audit') {
     if (config) {
       const input = String(rawInput || '').trim() ? JSON.parse(String(rawInput)) : {};
       const command = sanitizeCommand(input.tool_input?.command || '?');
-      appendLine(path.join(claudeConfigDir(), config.fileName), config.format(command));
+      appendLine(path.join(agentDataHome(), config.fileName), config.format(command));
     }
   } catch {
     // Logging must never block the calling hook.

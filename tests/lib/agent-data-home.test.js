@@ -94,6 +94,8 @@ function runTests() {
         CLAUDE_CONFIG_DIR: undefined,
         CURSOR_VERSION: undefined,
         CURSOR_PROJECT_DIR: undefined,
+        GROK_PLUGIN_ROOT: undefined,
+        GROK_PLUGIN_DATA: undefined,
       }, () => {
         const agentDataHome = require('../../scripts/lib/agent-data-home');
         const home = os.homedir();
@@ -670,6 +672,76 @@ function runTests() {
       fs.rmSync(projectDir, { recursive: true, force: true });
       fs.rmSync(homeDir, { recursive: true, force: true });
     }
+  })) passed++; else failed++;
+
+  if (test('defaults to ~/.grok/ecc in Grok plugin hook runtime (isolated cwd)', () => {
+    withIsolatedCwd(() => {
+      withEnv({
+        ECC_AGENT_DATA_HOME: undefined,
+        CLAUDE_CONFIG_DIR: undefined,
+        CURSOR_VERSION: undefined,
+        CURSOR_PROJECT_DIR: undefined,
+        GROK_HOME: undefined,
+        GROK_PLUGIN_ROOT: '/tmp/ecc-grok-plugin-root',
+        GROK_PLUGIN_DATA: undefined,
+      }, () => {
+        const agentDataHome = require('../../scripts/lib/agent-data-home');
+        assert.strictEqual(
+          agentDataHome.resolveAgentDataHome(),
+          path.join(os.homedir(), '.grok', 'ecc')
+        );
+      });
+    });
+  })) passed++; else failed++;
+
+  if (test('GROK_HOME relocates the Grok plugin hook data home', () => {
+    withIsolatedCwd(() => {
+      const grokHome = path.join(os.tmpdir(), `ecc-grok-home-${Date.now()}`);
+      withEnv({
+        ECC_AGENT_DATA_HOME: undefined,
+        CLAUDE_CONFIG_DIR: undefined,
+        CURSOR_VERSION: undefined,
+        CURSOR_PROJECT_DIR: undefined,
+        GROK_HOME: grokHome,
+        GROK_PLUGIN_ROOT: undefined,
+        GROK_PLUGIN_DATA: '/tmp/ecc-grok-plugin-data',
+      }, () => {
+        const agentDataHome = require('../../scripts/lib/agent-data-home');
+        assert.strictEqual(
+          agentDataHome.resolveAgentDataHome(),
+          path.join(grokHome, 'ecc')
+        );
+      });
+    });
+  })) passed++; else failed++;
+
+  if (test('ECC_AGENT_DATA_HOME takes precedence over the Grok default', () => {
+    const override = path.join(os.tmpdir(), `ecc-grok-override-${Date.now()}`);
+    withEnv({
+      ECC_AGENT_DATA_HOME: override,
+      GROK_PLUGIN_ROOT: '/tmp/ecc-grok-plugin-root',
+      CURSOR_VERSION: undefined,
+      CURSOR_PROJECT_DIR: undefined,
+    }, () => {
+      const agentDataHome = require('../../scripts/lib/agent-data-home');
+      assert.strictEqual(agentDataHome.resolveAgentDataHome(), override);
+    });
+  })) passed++; else failed++;
+
+  if (test('Cursor runtime still wins over the Grok plugin default', () => {
+    withIsolatedCwd(() => {
+      withEnv({
+        ECC_AGENT_DATA_HOME: undefined,
+        CURSOR_VERSION: '1.0.0',
+        GROK_PLUGIN_ROOT: '/tmp/ecc-grok-plugin-root',
+      }, () => {
+        const agentDataHome = require('../../scripts/lib/agent-data-home');
+        assert.strictEqual(
+          agentDataHome.resolveAgentDataHome(),
+          path.join(os.homedir(), '.cursor', 'ecc')
+        );
+      });
+    });
   })) passed++; else failed++;
 
   console.log(`\n=== Test Results ===\nPassed: ${passed}\nFailed: ${failed}\n`);

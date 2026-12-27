@@ -186,7 +186,62 @@ function assertNoSymlinks(root) {
   }
 }
 
+function copyWorktreeSnapshot(sourceRoot, snapshotRoot) {
+  fs.cpSync(sourceRoot, snapshotRoot, {
+    recursive: true,
+    filter: (src) => {
+      const relative = path.relative(sourceRoot, src);
+      if (!relative) return true;
+      const first = relative.split(path.sep)[0];
+      return first !== '.git' && first !== 'node_modules';
+    },
+  });
+}
+
+function prepareWorktreeGrokSource(options = {}) {
+  const sourceRoot = path.resolve(options.sourceRoot || '');
+  if (!isGitWorkTreeRoot(sourceRoot)) {
+    throw new Error('Grok worktree install requires a Git checkout');
+  }
+  const pluginManifest = JSON.parse(
+    fs.readFileSync(path.join(sourceRoot, '.grok-plugin', 'plugin.json'), 'utf8')
+  );
+  const sourceSha = execFileSync('git', ['-C', sourceRoot, 'rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-grok-worktree-'));
+  TEMP_SOURCE_ROOTS.add(tempRoot);
+  const snapshotRoot = path.join(tempRoot, 'snapshot');
+  try {
+    copyWorktreeSnapshot(sourceRoot, snapshotRoot);
+    assertNoSymlinks(snapshotRoot);
+    fs.writeFileSync(path.join(snapshotRoot, '.ecc-source.json'), `${JSON.stringify({
+      source: 'worktree',
+      url: sourceRoot,
+      sha: sourceSha,
+    }, null, 2)}\n`);
+    return {
+      sourceRoot: snapshotRoot,
+      sourceUrl: sourceRoot,
+      sourceSha,
+      sourceVersion: pluginManifest.version,
+      cleanup: () => {
+        TEMP_SOURCE_ROOTS.delete(tempRoot);
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+      },
+    };
+  } catch (error) {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+    TEMP_SOURCE_ROOTS.delete(tempRoot);
+    throw error;
+  }
+}
+
 function preparePinnedGrokSource(options = {}) {
+  if (options.fromWorktree === true) {
+    return prepareWorktreeGrokSource(options);
+  }
   const sourceRoot = path.resolve(options.sourceRoot || '');
   const homeDir = path.resolve(options.homeDir || os.homedir());
   const catalogSource = readPinnedMarketplaceSource(sourceRoot);
@@ -261,4 +316,5 @@ module.exports = {
   resolvePinnedGitSha,
   readPinnedMarketplaceSource,
   preparePinnedGrokSource,
+  prepareWorktreeGrokSource,
 };

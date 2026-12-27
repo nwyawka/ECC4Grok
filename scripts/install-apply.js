@@ -73,6 +73,7 @@ Options:
   --consent-hooks     Allow Grok hooks for this install
   --consent-mcp <ids> Allow named Grok MCP servers, comma-separated
   --source-sha <sha>   Install or roll back Grok to an exact 40-character Git commit
+  --from-worktree      Install Grok from the current checkout, including unpublished changes
   --dry-run    Show the install plan without copying files
   --json       Emit machine-readable plan/result JSON
   --help       Show this help text

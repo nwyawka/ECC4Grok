@@ -25,25 +25,48 @@ const SESSION_MODES = new Set(['plan', 'ui']);
 const DELIVERY_CLAIM_TTL_MS = 30 * 1000;
 
 // The producer and the SessionStart/Stop hooks must land on one directory. The
-// hooks resolve CLAUDE_CONFIG_DIR (they cannot require this file: managed
-// installs ship scripts/ without scripts/lib/, see #3259), so writing to
-// ~/.claude here regardless would hide queued feedback from them whenever a
-// session runs under a second profile.
-function resolveClaudeConfigDir(env = process.env) {
-  const configured = env.CLAUDE_CONFIG_DIR;
-  const trimmed = configured ? String(configured).trim() : '';
-  if (!trimmed) return path.join(os.homedir(), '.claude');
+// hooks resolve the agent data home themselves (they cannot require this file:
+// managed installs ship scripts/ without scripts/lib/, see #3259), so writing
+// to ~/.claude here regardless would hide queued feedback from them whenever a
+// session runs under Grok or a second Claude profile.
+function envValue(env, key) {
+  const value = env[key];
+  return value && String(value).trim() ? String(value).trim() : '';
+}
+
+function homeDirFromEnv(env) {
+  return envValue(env, 'HOME') || envValue(env, 'USERPROFILE') || os.homedir();
+}
+
+function expandHomePath(value, env) {
+  const trimmed = String(value).trim();
   if (trimmed.startsWith('~')) {
     const remainder = trimmed.slice(1).replace(/^[/\\]+/, '');
-    return remainder ? path.join(os.homedir(), remainder) : os.homedir();
+    const homeDir = homeDirFromEnv(env);
+    return remainder ? path.join(homeDir, remainder) : homeDir;
   }
   return path.resolve(trimmed);
+}
+
+function resolveAgentDataHome(env = process.env) {
+  const explicit = envValue(env, 'ECC_AGENT_DATA_HOME');
+  if (explicit) return expandHomePath(explicit, env);
+
+  if (envValue(env, 'GROK_PLUGIN_ROOT') || envValue(env, 'GROK_PLUGIN_DATA')) {
+    const grokHome = envValue(env, 'GROK_HOME');
+    if (grokHome) return path.join(expandHomePath(grokHome, env), 'ecc');
+    return path.join(homeDirFromEnv(env), '.grok', 'ecc');
+  }
+
+  const configured = envValue(env, 'CLAUDE_CONFIG_DIR');
+  if (!configured) return path.join(homeDirFromEnv(env), '.claude');
+  return expandHomePath(configured, env);
 }
 
 function resolveStateDir(env = process.env) {
   const override = env.ECC_PLAN_CANVAS_STATE_DIR;
   if (override && String(override).trim()) return path.resolve(String(override).trim());
-  return path.join(resolveClaudeConfigDir(env), 'plan-canvas');
+  return path.join(resolveAgentDataHome(env), 'plan-canvas');
 }
 
 // Canonicalize so `./plan.md`, symlinks, and absolute paths all land on the

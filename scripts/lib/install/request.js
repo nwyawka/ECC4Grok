@@ -36,6 +36,7 @@ function parseInstallArgs(argv) {
     consentHooks: false,
     consentMcp: [],
     sourceSha: null,
+    fromWorktree: false,
   };
 
   for (let index = 0; index < args.length; index += 1) {
@@ -94,6 +95,8 @@ function parseInstallArgs(argv) {
       }
       parsed.sourceSha = sourceSha;
       index += 1;
+    } else if (arg === '--from-worktree') {
+      parsed.fromWorktree = true;
     } else if (arg === '--dry-run') {
       parsed.dryRun = true;
     } else if (arg === '--json') {
@@ -162,6 +165,13 @@ function normalizeInstallRequest(options = {}) {
   if (sourceSha && (target !== 'grok' || !/^[0-9a-f]{40}$/.test(sourceSha))) {
     throw new Error('--source-sha requires --target grok and a 40-character lowercase commit SHA');
   }
+  const fromWorktree = options.fromWorktree === true;
+  if (fromWorktree && target !== 'grok') {
+    throw new Error('--from-worktree requires --target grok');
+  }
+  if (fromWorktree && sourceSha) {
+    throw new Error('--from-worktree cannot be combined with --source-sha');
+  }
   if (hookConsent === 'declined' && moduleIds.includes('hooks-runtime')) {
     throw new Error('--no-hooks cannot be combined with an explicit hooks-runtime module selection');
   }
@@ -197,6 +207,7 @@ function normalizeInstallRequest(options = {}) {
     trust,
     consentMcp,
     sourceSha,
+    fromWorktree,
     configPath: config?.path || options.configPath || null,
   };
 }

@@ -16,6 +16,7 @@ ECC installs through the canonical installer and receipt lifecycle:
 ```bash
 node scripts/grok-install.js --dry-run --trust --consent-hooks --consent-mcp chrome-devtools
 node scripts/grok-install.js --trust --consent-hooks --consent-mcp chrome-devtools
+node scripts/grok-install.js --from-worktree --trust --consent-hooks
 node scripts/repair.js --target grok
 node scripts/uninstall.js --target grok
 ```
@@ -35,6 +36,14 @@ metadata, pins that source commit in a separate catalog commit, and validates
 the result before tagging. Release workflows also run
 `node scripts/ci/validate-grok-pin.js --release` to reject unpublished source
 changes after the pinned snapshot.
+
+`--from-worktree` installs the current checkout, including unpublished local
+changes. Use it for a personal fork before the marketplace pin moves. The
+canonical installer copies the plugin to `~/.grok/plugins/ecc`, flattens
+`rules/common/*.md` into `~/.grok/rules/ecc-*.md`, writes `~/.grok/AGENTS.md`,
+drops Claude `opus`/`sonnet`/`haiku` agent model pins so Grok inherits the
+parent model, strips unsupported hook `async` fields, and enables the `ecc`
+plugin in `~/.grok/config.toml`.
 
 Grok CLI marketplace add / install / enable is **discovery only**.
 `grok plugin install --trust` skips Grok's confirmation prompt; it is **not
@@ -64,10 +73,15 @@ without `--trust` and the matching consent flags.
 
 ## Hooks
 
-Grok sets `GROK_PLUGIN_ROOT`. Shared hook code does not read that alias.
-The Grok target adapter maps it onto the shared root contract in the installed
-hook configuration when hooks are consented. Without hook consent, the installed copy has no
-`hooks/hooks.json`.
+Grok sets `GROK_PLUGIN_ROOT`. Shared ECC-root resolution does not read that
+alias. The Grok target adapter maps it onto the shared root contract in the
+installed hook configuration when hooks are consented. Without hook consent,
+the installed copy has no `hooks/hooks.json`.
+
+Grok plugin hooks persist ECC state under `$GROK_HOME/ecc`, or `~/.grok/ecc`
+when `GROK_HOME` is unset. Session data, learned skills, command logs, metrics,
+and Plan Canvas state use that directory instead of `~/.claude`. Set
+`ECC_AGENT_DATA_HOME` to override the location.
 
 The Grok-only hook projection maps shared `Bash` and `PowerShell` matchers to
 Grok's `run_terminal_command` tool. On Windows it starts hook commands with the
@@ -109,9 +123,13 @@ installations are removed on exit. See the
 
 ## Known limits
 
-- 311 skills are advertised into Grok's skill catalog. Use a smaller working
-  set when context footprint matters.
-- Agent files load, but ECC agent `tools:` lists use Claude names (`Read`,
-  `Bash`). Grok hook matchers map those names; agent frontmatter does not.
-- Grok has no plugin `rules/` component. Put always-on constraints in
-  `AGENTS.md` or Grok project rules.
+- The full skill catalog is advertised into Grok. Use a smaller working set
+  when context footprint matters.
+- Grok accepts ECC agent Claude tool names such as `Read` and `Bash`.
+- Claude agent model pins (`opus`, `sonnet`, `haiku`) are removed on Grok
+  install so subagents inherit the parent Grok model.
+- Grok has no plugin `rules/` component. The canonical installer flattens
+  `rules/common/` into `~/.grok/rules/` and installs `AGENTS.md` as a user
+  rule file. Language-specific rule packs stay in the plugin tree.
+- Native `grok plugin install` remains discovery-only unless the canonical
+  installer has already written a consented plugin copy.

@@ -139,6 +139,44 @@ function runTests() {
     assert.strictEqual(projected.hooks.SessionStart[0].hooks[0].command, 'node -e "run()"');
   })) passed++; else failed++;
 
+  if (test('Grok hook projection drops unsupported async handler fields', () => {
+    const source = {
+      hooks: {
+        PreToolUse: [{
+          matcher: '.*',
+          hooks: [{ type: 'command', command: 'node scripts/observe.js', async: true, timeout: 30 }],
+        }],
+      },
+    };
+    const projected = JSON.parse(transformInstallContent({
+      sourceRelativePath: 'hooks/hooks.json',
+      contentTransform: { type: 'grok-hooks' },
+    }, JSON.stringify(source)));
+    assert.strictEqual(projected.hooks.PreToolUse[0].hooks[0].async, undefined);
+    assert.strictEqual(projected.hooks.PreToolUse[0].hooks[0].timeout, 30);
+  })) passed++; else failed++;
+
+  if (test('Grok agent projection drops Claude model aliases and keeps tool allowlists', () => {
+    const source = [
+      '---',
+      'name: planner',
+      'description: Expert planning specialist',
+      'tools: Read, Grep, Glob',
+      'model: opus',
+      '---',
+      '',
+      'Plan the work.',
+      '',
+    ].join('\n');
+    const projected = transformInstallContent({
+      sourceRelativePath: 'agents/planner.md',
+      contentTransform: 'grok-agent-frontmatter',
+    }, source);
+    assert.ok(!/^model:\s*opus\s*$/m.test(projected));
+    assert.ok(/^tools:\s*Read, Grep, Glob\s*$/m.test(projected));
+    assert.ok(projected.includes('Plan the work.'));
+  })) passed++; else failed++;
+
   if (test('marketplace source is the pinned whole repository', () => {
     const source = readPinnedMarketplaceSource(repoRoot);
     assert.strictEqual(source.url, 'https://github.com/affaan-m/ECC.git');

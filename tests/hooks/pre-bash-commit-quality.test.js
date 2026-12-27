@@ -776,9 +776,16 @@ if (test('handles hash-prefixed python comments and string false-positives', () 
       '# debugger',
       '# TODO: python unreferenced',
       '# TODO: python issue #456',
-      'const str = "# TODO: string false positive";', // Greptile string limitation
+      'text = "# TODO: string false positive"',
       ''
     ].join('\n'));
+
+    // This case checks the hook scanner. A local pylint treats the same TODO
+    // comments as lint failures and would hide that scanner result.
+    const binDir = path.join(repoDir, 'scanner-bin');
+    fs.mkdirSync(binDir, { recursive: true });
+    writeFakeExecutable(path.join(binDir, executableName('pylint')), '', 0);
+    const pathKey = pathEnvKey();
     
     const input = JSON.stringify({ tool_input: { command: 'git commit -m "fix(hooks): python hash comments"' } });
     
@@ -786,7 +793,7 @@ if (test('handles hash-prefixed python comments and string false-positives', () 
     let stderr = '';
     console.error = msg => { stderr += msg + '\n'; };
     
-    const result = hook.evaluate(input);
+    const result = withEnv({ [pathKey]: `${binDir}${path.delimiter}${process.env[pathKey] || process.env.PATH || ''}` }, () => hook.evaluate(input));
     console.error = origConsoleError;
     
     assert.strictEqual(result.exitCode, 0, 'warning-only issues should not block');

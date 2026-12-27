@@ -127,6 +127,13 @@ function installedRoot(fixture) {
 function inspectWithGrok(fixture) {
   const projectRoot = path.join(fixture.parent, 'project');
   fs.mkdirSync(projectRoot, { recursive: true });
+  const grokHome = path.join(fixture.homeDir, '.grok');
+  fs.mkdirSync(grokHome, { recursive: true });
+  const configPath = path.join(grokHome, 'config.toml');
+  const existing = fs.existsSync(configPath) ? fs.readFileSync(configPath, 'utf8') : '';
+  if (!/^\s*enabled\s*=\s*\[[^\]]*["']ecc["']/m.test(existing)) {
+    fs.writeFileSync(configPath, `${existing.replace(/\s*$/, '')}\n\n[plugins]\nenabled = ["ecc"]\n`);
+  }
   const result = spawnSync('grok', ['inspect', '--json'], {
     cwd: projectRoot,
     encoding: 'utf8',
@@ -183,6 +190,9 @@ function runTests() {
       assert.ok(!JSON.stringify(mcp).includes('chrome-devtools'));
       const installedHooks = fs.readFileSync(path.join(installedRoot(fixture), 'hooks', 'hooks.json'), 'utf8');
       assert.ok(installedHooks.includes('GROK_PLUGIN_ROOT'));
+      assert.ok(!installedHooks.includes('"async": true'));
+      assert.ok(fs.existsSync(path.join(fixture.homeDir, '.grok', 'rules', 'ecc-coding-style.md')));
+      assert.ok(fs.existsSync(path.join(fixture.homeDir, '.grok', 'AGENTS.md')));
       const installedHooksConfig = JSON.parse(installedHooks);
       const terminalHooks = installedHooksConfig.hooks.PreToolUse.filter(entry => entry.matcher === 'run_terminal_command');
       assert.strictEqual(terminalHooks.length, 2);
@@ -235,6 +245,39 @@ function runTests() {
       }
     } finally {
       fs.rmSync(fixture.parent, { recursive: true, force: true });
+    }
+  })) passed++; else failed++;
+
+  if (test('worktree install copies unpublished files and Grok-adapts agents, hooks, and rules', () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'ecc-grok-worktree-install-'));
+    const homeDir = path.join(parent, 'home');
+    fs.mkdirSync(homeDir, { recursive: true });
+    try {
+      const plan = createInstallPlanFromRequest({
+        ...request({ mcp: [] }),
+        moduleIds: ['commands-core', 'hooks-runtime', 'agents-core'],
+        fromWorktree: true,
+      }, {
+        sourceRoot: repoRoot,
+        projectRoot: repoRoot,
+        homeDir,
+        env: {},
+      });
+      applyInstallPlan(plan);
+      const installedRootPath = path.join(homeDir, '.grok', 'plugins', 'ecc');
+      const sourceIdentity = JSON.parse(fs.readFileSync(path.join(installedRootPath, '.ecc-source.json'), 'utf8'));
+      assert.strictEqual(sourceIdentity.source, 'worktree');
+      const installedPlanner = fs.readFileSync(path.join(installedRootPath, 'agents', 'planner.md'), 'utf8');
+      assert.ok(!/^model:\s*(opus|sonnet|haiku)\s*$/m.test(installedPlanner));
+      assert.ok(/^tools:\s*Read, Grep, Glob\s*$/m.test(installedPlanner));
+      const installedHooks = fs.readFileSync(path.join(installedRootPath, 'hooks', 'hooks.json'), 'utf8');
+      assert.ok(installedHooks.includes('GROK_PLUGIN_ROOT'));
+      assert.ok(!installedHooks.includes('"async": true'));
+      assert.ok(fs.existsSync(path.join(homeDir, '.grok', 'rules', 'ecc-coding-style.md')));
+      assert.ok(fs.existsSync(path.join(homeDir, '.grok', 'AGENTS.md')));
+      assert.ok(fs.existsSync(path.join(installedRootPath, 'scripts', 'lib', 'install', 'grok-agent.js')));
+    } finally {
+      fs.rmSync(parent, { recursive: true, force: true });
     }
   })) passed++; else failed++;
 
