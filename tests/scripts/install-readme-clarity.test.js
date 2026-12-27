@@ -60,7 +60,11 @@ function runTests() {
       'README should state that the leading install path is the Grok installation'
     );
     assert.ok(
-      readme.indexOf('## Install with Grok') < readme.indexOf('## Install with Claude Code'),
+      !readme.includes('## Install with Claude Code'),
+      'README should not include the Install with Claude Code section'
+    );
+    assert.ok(
+      readme.indexOf('## Install with Grok') < readme.indexOf('## Install ECC'),
       'README should place the Grok installation before the other agent install sections'
     );
     assert.ok(
@@ -93,16 +97,14 @@ function runTests() {
   })) passed++; else failed++;
 
   if (test('README leads with the idempotent guided plugin setup path', () => {
-    const topClaudeSectionIndex = readme.indexOf('## Install with Claude Code');
-    const topGuidedCommandIndex = readme.indexOf(`npx ecc-universal@${version} setup`, topClaudeSectionIndex);
-    const nativePluginCommandIndex = readme.indexOf('/plugin marketplace add', topClaudeSectionIndex);
     const installSectionIndex = readme.indexOf('## Install ECC');
     const guidedCommandIndex = readme.indexOf(`npx ecc-universal@${version} setup`, installSectionIndex);
+    const nativePluginCommandIndex = readme.indexOf('/plugin marketplace add', installSectionIndex);
     const claudeDetailsIndex = readme.indexOf('### Claude Code details', installSectionIndex);
 
     assert.ok(
-      topGuidedCommandIndex > topClaudeSectionIndex
-      && topGuidedCommandIndex < nativePluginCommandIndex,
+      guidedCommandIndex > installSectionIndex
+      && guidedCommandIndex < nativePluginCommandIndex,
       'README should lead its public install surface with the canonical package command'
     );
     assert.ok(

@@ -76,10 +76,6 @@ The canonical installer copies the plugin to `~/.grok/plugins/ecc`, flattens `ru
 
 Native `grok plugin install` is discovery only. See [.grok-plugin/README.md](.grok-plugin/README.md) for repair, uninstall, and hook-profile details.
 
-## Install with Claude Code
-
-Use the [guided setup](#install-ecc) or [native plugin commands](#claude-code-details). Both install the same `ecc@ecc` plugin. Choose one and do not stack a full manual Claude install on top.
-
 <div align="center">
 
 <table aria-label="ECC primary links">
