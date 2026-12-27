@@ -142,7 +142,7 @@ Instead of rebuilding that process in every prompt, you install it once and make
 
 > Optimize the context window. Persist everything else.
 
-ECC is MIT-licensed open source. **This ECC4Grok checkout installs into Grok Build**, and it also keeps the Claude Code, Codex, Qoder, Cursor, OpenCode, Gemini, Zed, GitHub Copilot, Antigravity, Qwen, and other harness paths. See the [support status matrix](#platform-support) before assuming feature parity.
+ECC is MIT-licensed open source. **This ECC4Grok checkout installs into Grok Build**, and it also keeps the Claude Code, Codex, Cursor, OpenCode, Gemini, Zed, GitHub Copilot, Antigravity, Qwen, and other harness paths. See the [support status matrix](#platform-support) before assuming feature parity.
 
 Access to 72 agents, 329 skills, and 99 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
 
@@ -290,155 +290,17 @@ ECC also ships advanced managed adapters for `cursor`, `antigravity`, `antigravi
 You can use ECC with Claude Code, Codex, and other harnesses at the same time. Choose one install method for each harness:
 
 - **Recommended default:** run the guided Claude plugin setup above
-- **Also supported for Claude Code:** use the [native plugin commands](#claude-code-details)
 - **Available in release 2.2:** guided package setup for Claude Code, Codex, and Kimi Code
 - **Works:** Claude Code plugin + Codex native plugin
 - **Works:** Claude Code plugin + the legacy Codex sync flow
 - **Avoid:** Claude Code plugin + full Claude manual install
 - **Avoid:** Codex sync + Codex marketplace plugin
 
-**Do not stack install methods.** Installing ECC twice into the same harness can duplicate skills, commands, hooks, or configuration; installing it once into multiple harnesses does not.
+**Do not stack install methods.** Installing ECC twice into the same harness can duplicate skills, commands, hooks, or configuration; installing it once into multiple harnesses does not. If you installed the plugin, do not run `./install.sh --profile full` afterward.
 
 If you already layered multiple installs and things look duplicated, skip straight to [Reset / Uninstall ECC](#reset--uninstall-ecc).
 
 **Install trouble?** Open the short [install or runtime problem form](https://github.com/affaan-m/ECC/issues/new?template=install-problem.yml), or run `ecc feedback`. ECC never uploads diagnostics automatically.
-
-### Claude Code details
-
-Alternatively, run Claude Code's native plugin commands inside Claude Code:
-
-```text
-/plugin marketplace add https://github.com/affaan-m/ECC
-/plugin install ecc@ecc
-```
-
-The native path installs ECC's skills, agents, commands, and plugin-managed hooks. If you choose it, stop there. Do not also run a full manual install into Claude Code.
-
-Claude Code owns these built-in commands, including their errors when a marketplace, plugin, or conflicting scope already exists. ECC cannot intercept that parser. If either native command reports an existing install or scope conflict, use the 2.2 guided setup or resolve the conflicting Claude plugin scope before retrying; do not layer a manual install on top.
-
-After ECC is installed, `/ecc:configure-ecc` is the namespaced in-Claude reconfiguration skill. It delegates to the same safe setup flow, but it is available only after the plugin is installed and cannot replace Claude Code's built-in `/plugin` command during a first install.
-
-Claude Code plugins cannot distribute `rules`, so add only the rule packs you actually want:
-
-```bash
-git clone https://github.com/affaan-m/ECC.git
-cd ECC
-mkdir -p ~/.claude/rules/ecc
-cp -R rules/common ~/.claude/rules/ecc/
-cp -R rules/typescript ~/.claude/rules/ecc/  # replace with your stack
-```
-
-Start with `rules/common` plus one language or framework pack you actually use. If you install the plugin, do not run `./install.sh --profile full` afterward.
-
-<details>
-<summary><strong>Prefer settings.json? Add the marketplace declaratively</strong></summary>
-
-Add directly to your `~/.claude/settings.json`:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "ecc": {
-      "source": {
-        "source": "github",
-        "repo": "affaan-m/ECC"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "ecc@ecc": true
-  }
-}
-```
-
-This gives you the same result as the two `/plugin` commands above.
-</details>
-
-<details>
-<summary><strong>Naming + migration note (ecc@ecc, affaan-m/ECC, ecc-universal)</strong></summary>
-
-ECC has three public identifiers, and they are not interchangeable:
-
-- GitHub source repo: `affaan-m/ECC`
-- Claude marketplace/plugin identifier: `ecc@ecc`
-- npm package: `ecc-universal`
-
-This is intentional. Anthropic marketplace/plugin installs are keyed by a canonical plugin identifier, so ECC uses `ecc@ecc` to keep tool names and slash-command namespaces short enough for strict Desktop/API validators. Older posts may still show the former long marketplace identifier; treat that as a legacy alias only. Separately, the npm package stayed on `ecc-universal`, so npm installs and marketplace installs intentionally use different names.
-
-npm releases are cut per version tag, not per commit, so `ecc-universal` tracks releases (2.1, 2.2, ...) rather than every push to `main`. Install from git if you want the bleeding edge.
-
-If your local Claude setup was wiped or reset, that does not mean you need to repurchase anything. Start with `node scripts/ecc.js list-installed`, then run `node scripts/ecc.js doctor` and `node scripts/ecc.js repair` before reinstalling. That usually restores ECC-managed files without rebuilding your setup.
-</details>
-
-### Codex App and CLI
-
-Current Codex releases can install ECC as a native repo-marketplace plugin. The marketplace entry uses the repository root so Codex's cache receives the manifest together with all referenced skills, MCP configuration, hook runtime, scripts, and assets:
-
-```bash
-codex plugin marketplace add affaan-m/ECC
-codex plugin add ecc@ecc
-codex plugin list --json
-node scripts/codex/check-plugin-cache.js
-```
-
-Both add commands are idempotent. To refresh later, run `codex plugin marketplace upgrade ecc` followed by `codex plugin add ecc@ecc`. Codex stores one enabled plugin state in the active `CODEX_HOME`; it does not offer Claude's `user`, `project`, and `local` scopes. Its native hooks require an explicit trust decision and do not use Claude's four ECC hook profiles. Inside Codex, invoke `$configure-ecc` for the guided provider-aware flow.
-
-The older `scripts/sync-ecc-to-codex.sh` path is a deprecated compatibility option for users who intentionally need copied and merged configuration in `~/.codex`; it is not required for the native plugin. New sync runs write an ownership manifest so cleanup can preserve modified user files. Run Codex once first so `~/.codex/config.toml` exists, then:
-
-```bash
-git clone https://github.com/affaan-m/ECC.git
-cd ECC
-npm install
-bash scripts/sync-ecc-to-codex.sh
-```
-
-To inspect or remove that legacy layer without touching Codex conversations or native plugin caches:
-
-```bash
-node scripts/ecc.js uninstall --legacy-codex-sync --dry-run
-node scripts/ecc.js uninstall --legacy-codex-sync
-```
-
-Pre-manifest installations are handled conservatively: ECC removes its marked `AGENTS.md` block but preserves copied files it cannot prove it owns and reports them for review.
-
-You can also open the ECC repository directly in Codex for a project-local setup. Codex reads the root `AGENTS.md` and the trusted project configuration in `.codex/` without a global sync. Do not add the native marketplace plugin on top of the sync flow.
-
-For repo navigation, surface ownership, and PR diff packet guidance, read the [Codex ECC Navigation Map](docs/CODEX-NAVIGATION-GUIDE.md). See the [.codex plugin notes](.codex-plugin/README.md) for native lifecycle details.
-
-### Qoder CLI and IDE
-
-ECC ships a native Qoder plugin that reuses the canonical skills, agents,
-95 legacy command shims, and the pinned `chrome-devtools` MCP definition. From a
-reviewed checkout, validate and install it with Qoder CLI:
-
-```bash
-qoder plugins validate . --strict
-qoder plugins install .
-qoder plugins list
-```
-
-For Qoder IDE, upload a ZIP of the repository root. The ZIP root must contain
-`.qoder-plugin/` together with `skills/`, `agents/`, `commands/`, `hooks/`,
-`scripts/`, and `.mcp.json`; uploading only the manifest directory or one
-`SKILL.md` omits required resources.
-
-The universal Node.js 18+ requirement applies to Qoder's non-interactive hook
-environment. The MCP server also requires `npx` and network access on first use.
-Qoder receives one reviewed, cross-platform `SessionStart` bootstrap using
-`QODER_PLUGIN_ROOT` and exec-form arguments. ECC does not copy the full Claude
-hook profile into Qoder: blocking tool hooks, async stop jobs, and
-Claude-specific matchers remain outside this initial native integration. See
-the [.qoder-plugin notes](.qoder-plugin/README.md) for the exact boundary.
-
-### Devin
-
-ECC ships an experimental native Devin plugin as a generated bundle in `plugins/devin/`: the curated cross-harness skills, every agent with Devin tool allowlists, `AGENTS.md`, and `.mcp.json`, without the Claude Code hooks. Install it with the `#plugins/devin` suffix:
-
-```bash
-devin plugins install affaan-m/ECC#plugins/devin
-```
-
-Or in the Devin web app: **Customize > Plugins > Add plugin > From repository**, then enter `affaan-m/ECC#plugins/devin`. See the [Devin guide](docs/DEVIN-GUIDE.md) for what it loads, the verified subagent permissions, and known limitations.
 
 ### Other agents and editors
 
@@ -1370,8 +1232,6 @@ Treat `stable`, `beta`, `experimental`, and `instruction-only` below as capabili
 | Claude Code | Stable primary | Plugin or selective installer | The plugin advertises the installed catalog to the model; use a selective/manual profile when context footprint matters. Optional shell-backed skills are not portable to every OS. |
 | Codex | Supported native plugin | Codex marketplace plugin or repo config | Native hooks require an explicit trust decision and do not use Claude's hook profiles. The legacy sync is compatibility-only. |
 | Antigravity | Experimental native plugin adapter | Antigravity 2.0/IDE plugin (`~/.gemini/config/plugins/ecc`) or project `.agents/` | Profile-gated lifecycle hooks, rules, workflows, skills, and memory MCP. CLI 1.3.5 validates local import; authenticated native tool and Stop execution remain unverified. |
-| Qoder | Supported native plugin | Local plugin directory in Qoder CLI or ZIP upload in Qoder IDE | Loads the canonical skills, agents, commands, and MCP config; only the reviewed SessionStart hook is enabled, and Node.js 18+ must be on the non-interactive PATH. |
-| Devin | Experimental native plugin | `devin plugins install affaan-m/ECC#plugins/devin` or Customize > Plugins > From repository | Generated `plugins/devin/` bundle: curated skills, agents with Devin `allowed-tools` (local Devin only), `AGENTS.md`, and `.mcp.json`. No hooks, command shims, or `rules/` packs. |
 | Cursor | Beta project adapter | Selective installer into `.cursor/` | Agent discovery varies by Cursor build; hook events use profile-gated dispatchers, but full Claude feature parity is not claimed. |
 | OpenCode | Beta built plugin | Build plugin, then selective installer | ECC ships a subset of the catalog; connect a provider and select a model in OpenCode ([#2617](https://github.com/affaan-m/ECC/issues/2617)). |
 | GitHub Copilot Chat | Instruction-only | Checked-in instructions and prompt files | ECC hooks are not adapted. |

@@ -68,7 +68,23 @@ function runTests() {
       'README should place the Grok installation before the other agent install sections'
     );
     assert.ok(
-      readme.indexOf('### Grok Build') < readme.indexOf('### Claude Code details'),
+      !readme.includes('### Claude Code details'),
+      'README should not include the Claude Code details section'
+    );
+    assert.ok(
+      !readme.includes('### Codex App and CLI'),
+      'README should not include the Codex App and CLI section'
+    );
+    assert.ok(
+      !readme.includes('### Qoder CLI and IDE'),
+      'README should not include the Qoder CLI and IDE section'
+    );
+    assert.ok(
+      !readme.includes('### Devin'),
+      'README should not include the Devin section'
+    );
+    assert.ok(
+      readme.indexOf('### Grok Build') < readme.indexOf('### Other agents and editors'),
       'README should place the Grok Build install before the other harness install details'
     );
     assert.ok(
@@ -98,21 +114,21 @@ function runTests() {
 
   if (test('README leads with the idempotent guided plugin setup path', () => {
     const installSectionIndex = readme.indexOf('## Install ECC');
+    const grokBuildIndex = readme.indexOf('### Grok Build', installSectionIndex);
+    const recommendedIndex = readme.indexOf('### Recommended: universal guided setup', installSectionIndex);
     const guidedCommandIndex = readme.indexOf(`npx ecc-universal@${version} setup`, installSectionIndex);
-    const nativePluginCommandIndex = readme.indexOf('/plugin marketplace add', installSectionIndex);
-    const claudeDetailsIndex = readme.indexOf('### Claude Code details', installSectionIndex);
+    const otherAgentsIndex = readme.indexOf('### Other agents and editors', installSectionIndex);
 
     assert.ok(
-      guidedCommandIndex > installSectionIndex
-      && guidedCommandIndex < nativePluginCommandIndex,
-      'README should lead its public install surface with the canonical package command'
+      grokBuildIndex > installSectionIndex && grokBuildIndex < recommendedIndex,
+      'README should lead Install ECC with the Grok Build path'
     );
     assert.ok(
-      guidedCommandIndex > installSectionIndex,
+      guidedCommandIndex > recommendedIndex,
       'README should lead new users to the package-name setup command'
     );
     assert.ok(
-      guidedCommandIndex < claudeDetailsIndex,
+      guidedCommandIndex < otherAgentsIndex,
       'README should show the recommended universal command before provider-specific details'
     );
     assert.ok(
@@ -120,16 +136,8 @@ function runTests() {
       'README should explain that rerunning guided setup reconciles existing installs'
     );
     assert.ok(
-      readme.includes('Claude Code owns these built-in commands'),
-      'README should distinguish provider-owned slash behavior from ECC setup behavior'
-    );
-    assert.ok(
-      readme.includes('`/ecc:configure-ecc`'),
-      'README should document the installed namespaced reconfiguration skill'
-    );
-    assert.ok(
-      readme.includes('available only after the plugin is installed'),
-      'README should not imply the namespaced skill can perform a first install'
+      !readme.includes('/plugin marketplace add https://github.com/affaan-m/ECC'),
+      'README should not document the Claude Code native plugin install commands'
     );
     assert.ok(
       readme.includes('currently configures the Claude Code plugin'),
@@ -323,7 +331,7 @@ function runTests() {
       'README should tell plugin users how to start cleanup'
     );
     assert.ok(
-      readme.includes('Start with `rules/common` plus one language or framework pack you actually use.'),
+      readme.includes('begin with `common` and one pack for the stack you actually use'),
       'README should steer users away from copying every rules directory'
     );
     assert.ok(
