@@ -11,20 +11,49 @@ thin subdirectory copy drops parent-relative runtime files.
 
 ## Install
 
-ECC installs through the canonical installer and receipt lifecycle:
+> [!IMPORTANT]
+> **Grok Build installs this ECC4Grok checkout with the worktree command below.**
+> Other harness install paths in the root README stay available.
+
+**This ECC4Grok checkout installs through the canonical installer and receipt
+lifecycle.** Clone [nwyawka/ECC4Grok](https://github.com/nwyawka/ECC4Grok), then
+install the current source:
 
 ```bash
-node scripts/grok-install.js --dry-run --trust --consent-hooks --consent-mcp chrome-devtools
-node scripts/grok-install.js --trust --consent-hooks --consent-mcp chrome-devtools
+git clone https://github.com/nwyawka/ECC4Grok.git
+cd ECC4Grok
 node scripts/grok-install.js --from-worktree --trust --consent-hooks
+```
+
+> [!NOTE]
+> **`--from-worktree` installs this checkout**, including unpublished local changes.
+> The marketplace pin still names an upstream ECC snapshot, so use
+> `--from-worktree` for this fork.
+
+Preview, repair, and uninstall with:
+
+```bash
+node scripts/grok-install.js --dry-run --from-worktree --trust --consent-hooks
 node scripts/repair.js --target grok
 node scripts/uninstall.js --target grok
+```
+
+Optional MCP consent stays explicit:
+
+```bash
+node scripts/grok-install.js --from-worktree --trust --consent-hooks --consent-mcp chrome-devtools
 ```
 
 `scripts/grok-install.js` is a thin alias for `install-apply.js --target grok
 --profile full`; state stays at `~/.grok/ecc/install-state.json`. Upgrade and
 rollback use the same canonical apply path; pass `--source-sha <40-hex>` to
-reapply a previous pinned commit.
+reapply a previous pinned commit. A pin-based install without `--from-worktree`
+still follows the marketplace snapshot:
+
+```bash
+node scripts/grok-install.js --dry-run --trust --consent-hooks --consent-mcp chrome-devtools
+node scripts/grok-install.js --trust --consent-hooks --consent-mcp chrome-devtools
+```
 
 Fetching a pinned snapshot accepts HTTPS URLs or absolute local repository
 paths (including local `file://` URLs). SSH, relative remote names, and custom

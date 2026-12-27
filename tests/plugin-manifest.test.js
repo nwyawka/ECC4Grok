@@ -874,6 +874,15 @@ test('.grok-plugin README documents install, trust, enable, MCP, and hook profil
     'Document that trusted Grok installs do not attach chrome-devtools without consent'
   );
   assert.ok(readme.includes('grok plugin validate'), 'Expected a machine-checkable validation command');
+  assert.ok(
+    readme.includes('node scripts/grok-install.js --from-worktree --trust --consent-hooks'),
+    'ECC4Grok installs this checkout with --from-worktree'
+  );
+  assert.ok(
+    readme.includes('https://github.com/nwyawka/ECC4Grok'),
+    'Grok plugin README should name the ECC4Grok repository'
+  );
+  assert.ok(readme.includes('~/.grok/ecc'), 'Grok plugin README should name the Grok ECC data home');
 });
 
 test('.codex-plugin README uses current marketplace add flow', () => {

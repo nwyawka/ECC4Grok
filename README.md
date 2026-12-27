@@ -71,6 +71,26 @@
 > [!WARNING]
 > **Official sources only.** Install ECC only from verified channels: the GitHub repository [github.com/affaan-m/ECC](https://github.com/affaan-m/ECC), the npm packages [`ecc-universal`](https://www.npmjs.com/package/ecc-universal) and [`ecc-agentshield`](https://www.npmjs.com/package/ecc-agentshield), the [GitHub App](https://github.com/apps/ecc-tools), the plugin slug `ecc@ecc`, and the project website [ecc.tools](https://ecc.tools). Third-party re-uploads and unofficial mirrors are not maintained or reviewed by the project and may contain malware.
 
+## Install with Grok
+
+> [!IMPORTANT]
+> **Grok Build is the install path for this ECC4Grok checkout.** Use the commands in this section for Grok. The other agent install sections below stay available.
+
+**This repository is the Grok-compatible ECC4Grok checkout.** Install it into **Grok Build** from the current source:
+
+```bash
+git clone https://github.com/nwyawka/ECC4Grok.git
+cd ECC4Grok
+node scripts/grok-install.js --from-worktree --trust --consent-hooks
+```
+
+> [!NOTE]
+> **`--from-worktree` installs this checkout**, including the Grok data-home and install changes. The marketplace pin still names an upstream ECC snapshot, so a pin-based `node scripts/grok-install.js --trust --consent-hooks` does not install this fork.
+
+The canonical installer copies the plugin to `~/.grok/plugins/ecc`, flattens `rules/common/*.md` into `~/.grok/rules/ecc-*.md`, writes `~/.grok/AGENTS.md`, and enables the `ecc` plugin. **Hook state lives under `~/.grok/ecc`.** MCP stays off unless you also pass `--consent-mcp`. **Start a new Grok session after install.**
+
+Native `grok plugin install` is discovery only. See [.grok-plugin/README.md](.grok-plugin/README.md) for repair, uninstall, and hook-profile details.
+
 ## Install with Claude Code
 
 Use the [guided setup](#install-ecc) or [native plugin commands](#claude-code-details). Both install the same `ecc@ecc` plugin. Choose one and do not stack a full manual Claude install on top.
@@ -127,7 +147,7 @@ Use the [guided setup](#install-ecc) or [native plugin commands](#claude-code-de
 
 </div>
 
-<p align="center"><a href="#install-ecc">Jump to install ↓</a></p>
+<p align="center"><a href="#install-with-grok"><strong>Jump to Grok install ↓</strong></a> · <a href="#install-ecc">Jump to install ↓</a></p>
 
 # ECC
 
@@ -141,7 +161,7 @@ Instead of rebuilding that process in every prompt, you install it once and make
 
 > Optimize the context window. Persist everything else.
 
-ECC is MIT-licensed open source. It works best with Claude Code today, has native Codex and Qoder plugin paths, and provides capability-limited adapters for Cursor, OpenCode, Gemini, Zed, GitHub Copilot, Antigravity, Qwen, and other harnesses. See the [support status matrix](#platform-support) before assuming feature parity.
+ECC is MIT-licensed open source. **This ECC4Grok checkout installs into Grok Build**, and it also keeps the Claude Code, Codex, Qoder, Cursor, OpenCode, Gemini, Zed, GitHub Copilot, Antigravity, Qwen, and other harness paths. See the [support status matrix](#platform-support) before assuming feature parity.
 
 Access to 72 agents, 329 skills, and 99 legacy command shims, plus hooks, rules, memory, continuous learning, and AgentShield security scanning. The agents are specialized for planning, review, build repair, security, architecture, and domain work.
 
@@ -164,6 +184,9 @@ Access to 72 agents, 329 skills, and 99 legacy command shims, plus hooks, rules,
 </p>
 
 ## Install ECC
+
+> [!IMPORTANT]
+> **For Grok Build, use [Install with Grok](#install-with-grok).** The commands below remain the Claude Code, Codex, and Kimi Code paths.
 
 > [!IMPORTANT]
 > ECC 2.2 includes guided package setup for Claude Code, Codex, and Kimi Code.
@@ -423,6 +446,26 @@ devin plugins install affaan-m/ECC#plugins/devin
 ```
 
 Or in the Devin web app: **Customize > Plugins > Add plugin > From repository**, then enter `affaan-m/ECC#plugins/devin`. See the [Devin guide](docs/DEVIN-GUIDE.md) for what it loads, the verified subagent permissions, and known limitations.
+
+### Grok Build
+
+> [!IMPORTANT]
+> **Grok Build uses this checkout's canonical installer.** Other agent sections on this page stay available.
+
+Install this checkout with the canonical Grok path in [Install with Grok](#install-with-grok):
+
+```bash
+node scripts/grok-install.js --from-worktree --trust --consent-hooks
+```
+
+That command writes a consented plugin copy, global rules, and `AGENTS.md`. Repair or remove it with:
+
+```bash
+node scripts/repair.js --target grok
+node scripts/uninstall.js --target grok
+```
+
+**Grok plugin hooks persist ECC state under `$GROK_HOME/ecc`, or `~/.grok/ecc` when `GROK_HOME` is unset.** Set `ECC_AGENT_DATA_HOME` to override that location. See the [.grok-plugin notes](.grok-plugin/README.md).
 
 ### Other agents and editors
 
@@ -1350,6 +1393,7 @@ Treat `stable`, `beta`, `experimental`, and `instruction-only` below as capabili
 
 | Harness | Status | Recommended distribution | Important limitation |
 |---|---|---|---|
+| **Grok Build** | **Supported adapter** | **`node scripts/grok-install.js --from-worktree --trust --consent-hooks`** | **This fork installs from the current checkout. Native `grok plugin install` is discovery only. Hook state lives under `~/.grok/ecc`. MCP stays off unless consented.** |
 | Claude Code | Stable primary | Plugin or selective installer | The plugin advertises the installed catalog to the model; use a selective/manual profile when context footprint matters. Optional shell-backed skills are not portable to every OS. |
 | Codex | Supported native plugin | Codex marketplace plugin or repo config | Native hooks require an explicit trust decision and do not use Claude's hook profiles. The legacy sync is compatibility-only. |
 | Antigravity | Experimental native plugin adapter | Antigravity 2.0/IDE plugin (`~/.gemini/config/plugins/ecc`) or project `.agents/` | Profile-gated lifecycle hooks, rules, workflows, skills, and memory MCP. CLI 1.3.5 validates local import; authenticated native tool and Stop execution remain unverified. |

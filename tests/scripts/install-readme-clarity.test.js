@@ -34,6 +34,29 @@ function runTests() {
   const rulesReadme = fs.readFileSync(RULES_README, 'utf8');
   const codexAgents = fs.readFileSync(CODEX_AGENTS, 'utf8');
 
+  if (test('README documents Grok installation from this ECC4Grok checkout', () => {
+    assert.ok(
+      readme.includes('## Install with Grok'),
+      'README should lead Grok users to a dedicated install section'
+    );
+    assert.ok(
+      readme.includes('git clone https://github.com/nwyawka/ECC4Grok.git'),
+      'README should clone the Grok-compatible ECC4Grok repository'
+    );
+    assert.ok(
+      readme.includes('node scripts/grok-install.js --from-worktree --trust --consent-hooks'),
+      'README should install this checkout with the canonical Grok worktree path'
+    );
+    assert.ok(
+      readme.includes('~/.grok/ecc'),
+      'README should name the Grok ECC data home'
+    );
+    assert.ok(
+      /marketplace pin still/i.test(readme) || /--from-worktree/.test(readme),
+      'README should explain why this fork uses --from-worktree'
+    );
+  })) passed++; else failed++;
+
   if (test('README marks one default path and warns against stacked installs', () => {
     assert.ok(
       readme.includes('### Pick one path only'),
